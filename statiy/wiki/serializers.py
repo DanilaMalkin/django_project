@@ -11,7 +11,8 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ['username']
 
 class ArticlesSerializer(serializers.ModelSerializer):
-    owner = UserSerializer()
+    # owner заполняется автоматически из request.user, менять его через API нельзя
+    owner = UserSerializer(read_only=True)
 
     class Meta:
         model = Articles

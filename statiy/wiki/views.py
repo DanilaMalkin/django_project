@@ -9,6 +9,9 @@ class ArticlesAPIList(generics.ListCreateAPIView):
     serializer_class = ArticlesSerializer
     permission_classes = (IsAuthenticatedOrReadOnly,)
 
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
 class MyArticlesAPIList(generics.ListCreateAPIView):
     serializer_class = ArticlesSerializer
     permission_classes = (IsAuthenticated,)
@@ -16,6 +19,9 @@ class MyArticlesAPIList(generics.ListCreateAPIView):
         user = self.request.user
         queryset = Articles.objects.filter(owner=user)
         return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
 
 class ArticlesAPIUpdate(generics.RetrieveUpdateDestroyAPIView):
@@ -30,14 +36,10 @@ class ArticlesAPIDestroy(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = (IsOwnerOrReadOnly,)
 
 
-class ArticlesAPIDetailView(generics.ListCreateAPIView):
-    queryset = Articles.objects.all()
+class ArticlesAPIDetailView(generics.ListAPIView):
     serializer_class = ArticlesSerializer
-    lookup_field = 'owner'
+
     def get_queryset(self):
         owner_id = self.kwargs['owner']
         queryset = Articles.objects.filter(owner_id=owner_id)
         return queryset
-
-
-
